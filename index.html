@@ -478,6 +478,10 @@ async function loadVerse() {
     try {
         const response = await fetch(withNoCache(GOOGLE_SCRIPT_URL), { cache: "no-store" });
         const verse = await response.json();
+        if (verse && verse.soldOut) {
+            displayVerse(verse);
+            return;
+        }
         localStorage.setItem("blessingVerse", JSON.stringify({ verse, resetEpoch: serverResetEpoch }));
         displayVerse(verse);
     } catch (err) {
@@ -487,6 +491,22 @@ async function loadVerse() {
 }
 
 function displayVerse(data) {
+    if (data && data.soldOut) {
+        revealed = true;
+        const scratchEl = document.getElementById("scratchCanvas");
+        if (scratchEl) scratchEl.style.display = "none";
+        const actionEl = document.getElementById("actionArea");
+        if (actionEl) actionEl.classList.remove("visible");
+
+        document.getElementById("cardStar").innerHTML = "✦";
+        document.getElementById("cardStar").style.fontSize = "18px";
+        document.getElementById("zhVerse").innerText = data.messageZh || data.zh || "敬請期待下次活動";
+        document.getElementById("enVerse").innerText = data.messageEn || data.en || "Stay tuned for our next event!";
+        document.getElementById("verseRef").innerHTML = "";
+        document.getElementById("blessingId").innerText = "";
+        return;
+    }
+
     document.getElementById("zhVerse").innerText = data.zh || data.verseZh || "";
     document.getElementById("enVerse").innerText = data.en || data.verseEn || "";
 
