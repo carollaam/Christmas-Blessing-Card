@@ -30,7 +30,7 @@
 
 body {
     font-family: 'Noto Serif TC', serif;
-    background: 
+    background:
         radial-gradient(circle at 50% 0%, rgba(28, 48, 82, 0.85) 0%, rgba(9, 17, 30, 0.96) 75%),
         url('https://images.unsplash.com/photo-1512389142860-9c449e58a543?q=80&w=1200');
     background-size: cover;
@@ -88,7 +88,6 @@ body {
     max-width: 155px;
     width: 65%;
     margin-bottom: 18px;
-    /* 讓深色/金色 Logo 在深藍背景下依然清晰發光 */
     filter: brightness(1.15) drop-shadow(0 0 12px rgba(255, 235, 160, 0.45));
 }
 
@@ -571,7 +570,7 @@ function scratch(x, y) {
         playMagicSparkle();
         spawnMiniSparkle(x, y);
         window.sparkleCooldown = true;
-        setTimeout(() => { window.sparkleCooldown = false; }, 120);
+        setTimeout(() => { window.sparkleCooldown = false; }, 200);
     }
 
     checkReveal();
@@ -582,7 +581,6 @@ function checkReveal() {
     const pixels = imageData.data;
     let transparent = 0;
 
-    // 隔點採樣提升手機運算流暢度
     for (let i = 3; i < pixels.length; i += 16) {
         if (pixels[i] === 0) transparent++;
     }
@@ -590,7 +588,6 @@ function checkReveal() {
     const totalSampled = pixels.length / 16;
     const percent = transparent / totalSampled;
 
-    // 調高至刮開 25% 先觸發完整揭曉，增加刮卡儀式感
     if (percent > 0.25 && !revealed) {
         revealed = true;
         playRevealSound();
@@ -625,7 +622,7 @@ canvas.addEventListener("mousemove", (e) => {
     scratch(e.clientX - r.left, e.clientY - r.top);
 });
 
-// 手機觸控事件（一按落去即刻刮開）
+// 手機觸控事件
 canvas.addEventListener("touchstart", (e) => {
     e.preventDefault();
     scratching = true;
@@ -653,7 +650,7 @@ async function saveCardAsImage() {
     try {
         const card = document.getElementById("blessingCard");
         const canvasImg = await html2canvas(card, {
-            scale: 2, // 2倍高清解析度
+            scale: 2,
             backgroundColor: null,
             useCORS: true
         });
@@ -716,23 +713,47 @@ function getAudioContext() {
     return audioCtx;
 }
 
+// 抹開金箔時嘅聖誕鈴鐺效果聲
 function playMagicSparkle() {
     const ctx = getAudioContext();
+    if (ctx.state !== "running") return;
+
+    const bellNotes = [2093.0, 2637.0, 3136.0, 3520.0];
+    const baseFreq = bellNotes[Math.floor(Math.random() * bellNotes.length)];
+    const now = ctx.currentTime;
+
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.value = 2000 + Math.random() * 600;
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(baseFreq, now);
     osc.connect(gain);
     gain.connect(ctx.destination);
-    gain.gain.setValueAtTime(0.012, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.04);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.04);
+
+    gain.gain.setValueAtTime(0.0005, now);
+    gain.gain.exponentialRampToValueAtTime(0.035, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+
+    osc.start(now);
+    osc.stop(now + 0.23);
+
+    const chime = ctx.createOscillator();
+    const chimeGain = ctx.createGain();
+    chime.type = "triangle";
+    chime.frequency.setValueAtTime(baseFreq * 1.5, now);
+    chime.connect(chimeGain);
+    chimeGain.connect(ctx.destination);
+
+    chimeGain.gain.setValueAtTime(0.0005, now);
+    chimeGain.gain.exponentialRampToValueAtTime(0.012, now + 0.008);
+    chimeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+
+    chime.start(now);
+    chime.stop(now + 0.13);
 }
 
 function playRevealSound() {
     const ctx = getAudioContext();
-    const notes = [1046.5, 1318.5, 1568.0, 2093.0]; // C6, E6, G6, C7
+    const notes = [1046.5, 1318.5, 1568.0, 2093.0];
     notes.forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -743,7 +764,7 @@ function playRevealSound() {
 
         const t = ctx.currentTime + i * 0.09;
         gain.gain.setValueAtTime(0.001, t);
-        gain.gain.exponentialRampToValueAtTime(0.06, t + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.07, t + 0.04);
         gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
 
         osc.start(t);
@@ -754,32 +775,56 @@ function playRevealSound() {
 /* --- 內置聖誕八音盒旋律 (Silent Night) --- */
 let musicPlaying = false;
 let musicTimer = null;
+let userMuted = false;
 
-function toggleMusic() {
+function setMusicUI(playing) {
     const btn = document.getElementById("musicBtn");
     const icon = document.getElementById("musicIcon");
     const text = document.getElementById("musicText");
 
-    if (musicPlaying) {
-        musicPlaying = false;
-        clearTimeout(musicTimer);
-        btn.classList.remove("playing");
-        icon.innerText = "🔇";
-        text.innerText = "聖誕音樂";
-    } else {
-        musicPlaying = true;
+    if (playing) {
         btn.classList.add("playing");
         icon.innerText = "🎵";
         text.innerText = "播放中";
-        playSilentNightLoop();
+    } else {
+        btn.classList.remove("playing");
+        icon.innerText = "🔇";
+        text.innerText = "聖誕音樂";
+    }
+}
+
+function startMusic() {
+    if (musicPlaying || userMuted) return;
+    const ctx = getAudioContext();
+    musicPlaying = true;
+    setMusicUI(true);
+    playSilentNightLoop();
+
+    if (ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+    }
+}
+
+function stopMusic(byUser = false) {
+    if (byUser) userMuted = true;
+    musicPlaying = false;
+    clearTimeout(musicTimer);
+    setMusicUI(false);
+}
+
+function toggleMusic() {
+    if (musicPlaying) {
+        stopMusic(true);
+    } else {
+        userMuted = false;
+        startMusic();
     }
 }
 
 function playSilentNightLoop() {
-    if (!musicPlaying) return;
+    if (!musicPlaying || userMuted) return;
     const ctx = getAudioContext();
 
-    // Silent Night 簡化八音盒音符 [頻率, 拍子秒數]
     const melody = [
         [392.00, 0.75], [440.00, 0.25], [392.00, 0.5], [329.63, 1.5],
         [392.00, 0.75], [440.00, 0.25], [392.00, 0.5], [329.63, 1.5],
@@ -789,25 +834,62 @@ function playSilentNightLoop() {
 
     let offset = 0;
     melody.forEach(([freq, dur]) => {
+        const start = ctx.currentTime + offset;
+
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = "sine";
+        osc.type = "triangle";
         osc.frequency.value = freq;
         osc.connect(gain);
         gain.connect(ctx.destination);
 
-        const start = ctx.currentTime + offset;
         gain.gain.setValueAtTime(0.001, start);
-        gain.gain.exponentialRampToValueAtTime(0.025, start + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.14, start + 0.05);
         gain.gain.exponentialRampToValueAtTime(0.0001, start + dur * 0.95);
 
         osc.start(start);
         osc.stop(start + dur);
+
+        const overtone = ctx.createOscillator();
+        const overGain = ctx.createGain();
+        overtone.type = "sine";
+        overtone.frequency.value = freq * 2;
+        overtone.connect(overGain);
+        overGain.connect(ctx.destination);
+
+        overGain.gain.setValueAtTime(0.0005, start);
+        overGain.gain.exponentialRampToValueAtTime(0.035, start + 0.04);
+        overGain.gain.exponentialRampToValueAtTime(0.0001, start + dur * 0.7);
+
+        overtone.start(start);
+        overtone.stop(start + dur);
+
         offset += dur;
     });
 
     musicTimer = setTimeout(playSilentNightLoop, (offset + 0.8) * 1000);
 }
+
+window.addEventListener("DOMContentLoaded", () => {
+    startMusic();
+});
+
+function unlockAudioOnFirstInteraction() {
+    if (!userMuted) {
+        if (!musicPlaying) {
+            startMusic();
+        } else {
+            getAudioContext();
+        }
+    }
+    window.removeEventListener("pointerdown", unlockAudioOnFirstInteraction);
+    window.removeEventListener("touchstart", unlockAudioOnFirstInteraction);
+    window.removeEventListener("keydown", unlockAudioOnFirstInteraction);
+}
+
+window.addEventListener("pointerdown", unlockAudioOnFirstInteraction, { once: true });
+window.addEventListener("touchstart", unlockAudioOnFirstInteraction, { once: true });
+window.addEventListener("keydown", unlockAudioOnFirstInteraction, { once: true });
 </script>
 
 </body>
