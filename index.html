@@ -425,7 +425,7 @@ body {
 
 <script>
 const DEMO_MODE = false;
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJ0w-xR3qzLHJUYr8qp8-5Fw-jPpgIyMR_wxbkTeK7ImyinWm37qL9z-VWVM7tC3n3Ew/exec";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbym-Tnz-I0fqaQBDwOb7IzVx_0DFmTIbXxid9qGPmqjwFh_LDtBNF2IA4gT2N6wg0CknQ/exec";
 
 const DEMO_VERSE = {
     id: 1,
@@ -667,27 +667,50 @@ canvas.addEventListener("touchmove", (e) => {
 
 loadVerse();
 
-/* --- 儲存祝福卡成圖片 --- */
+/* --- 儲存祝福卡成圖片（手機優化：原生分享 + 長按存圖彈窗） --- */
 async function saveCardAsImage() {
     const btn = document.getElementById("saveBtn");
     const originalHTML = btn.innerHTML;
-    btn.innerHTML = "<span>⏳</span> 正在生成圖片...";
+    btn.innerHTML = "<span>⏳</span> 正在生成祝福卡...";
     btn.disabled = true;
 
     try {
         const card = document.getElementById("blessingCard");
         const canvasImg = await html2canvas(card, {
             scale: 2,
-            backgroundColor: null,
-            useCORS: true
+            backgroundColor: "#fcf4dc",
+            useCORS: true,
+            logging: false
         });
 
-        const link = document.createElement("a");
-        link.download = "Christmas-Blessing-2026.png";
-        link.href = canvasImg.toDataURL("image/png");
-        link.click();
+        const dataUrl = canvasImg.toDataURL("image/png");
+
+        // 1. 優先嘗試手機原生分享選單（支援「儲存影像」到相簿）
+        if (navigator.canShare && navigator.share) {
+            try {
+                const res = await fetch(dataUrl);
+                const blob = await res.blob();
+                const file = new File([blob], "Christmas-Blessing-2026.png", { type: "image/png" });
+                if (navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: "Christmas Blessing 2026"
+                    });
+                    return;
+                }
+            } catch (shareErr) {
+                // 用家取消分享或瀏覽器不支援檔案分享，自動轉用長按預覽模式
+            }
+        }
+
+        // 2. 顯示高清圖片彈窗，讓手機用家直接「長按圖片 → 儲存到相簿」
+        const modal = document.getElementById("imgModal");
+        const preview = document.getElementById("previewImg");
+        preview.src = dataUrl;
+        modal.style.display = "flex";
+
     } catch (err) {
-        alert("儲存失敗，請直接截圖保存祝福卡 ✨");
+        alert("生成圖片時發生錯誤，請直接用手機截圖保存祝福卡 ✨");
     } finally {
         btn.innerHTML = originalHTML;
         btn.disabled = false;
@@ -918,6 +941,18 @@ window.addEventListener("pointerdown", unlockAudioOnFirstInteraction, { once: tr
 window.addEventListener("touchstart", unlockAudioOnFirstInteraction, { once: true });
 window.addEventListener("keydown", unlockAudioOnFirstInteraction, { once: true });
 </script>
+
+
+<!-- 手機長按儲存圖片彈窗 -->
+<div id="imgModal" style="display:none; position:fixed; inset:0; background:rgba(5,10,20,0.92); z-index:2000; flex-direction:column; justify-content:center; align-items:center; padding:24px; text-align:center;">
+    <p style="color:#fff3c4; font-size:15px; font-weight:700; margin-bottom:14px; letter-spacing:1px;">
+        ✨ 長按下方圖片即可「儲存到相簿」✨
+    </p>
+    <img id="previewImg" src="" alt="Christmas Blessing Card" style="max-width:90%; max-height:72dvh; border-radius:20px; box-shadow:0 12px 40px rgba(0,0,0,0.6);">
+    <button onclick="document.getElementById('imgModal').style.display='none'" style="margin-top:18px; background:rgba(255,255,255,0.15); color:#fff; border:1px solid rgba(230,194,91,0.5); padding:9px 26px; border-radius:50px; font-size:14px; cursor:pointer;">
+        關閉預覽
+    </button>
+</div>
 
 </body>
 </html>
