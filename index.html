@@ -425,7 +425,7 @@ body {
 
 <script>
 const DEMO_MODE = false;
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbym-Tnz-I0fqaQBDwOb7IzVx_0DFmTIbXxid9qGPmqjwFh_LDtBNF2IA4gT2N6wg0CknQ/exec";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJ0w-xR3qzLHJUYr8qp8-5Fw-jPpglyMR_wxbkTeK7ImyinWm37qL9z-VWVM7tC3n3Ew/exec";
 
 const DEMO_VERSE = {
     id: 1,
@@ -435,23 +435,50 @@ const DEMO_VERSE = {
     prize: "🐑"
 };
 
+function withNoCache(url) {
+    const sep = url.includes("?") ? "&" : "?";
+    return `${url}${sep}_t=${Date.now()}`;
+}
+
 async function loadVerse() {
-    let stored = localStorage.getItem("blessingVerse");
-    if (stored) {
-        displayVerse(JSON.parse(stored));
-        return;
+    let serverResetEpoch = 0;
+
+    if (!DEMO_MODE) {
+        try {
+            const statusRes = await fetch(withNoCache(`${GOOGLE_SCRIPT_URL}?action=status`), { cache: "no-store" });
+            const statusData = await statusRes.json();
+            if (statusData && typeof statusData.resetEpoch === "number") {
+                serverResetEpoch = statusData.resetEpoch;
+            }
+        } catch (err) {
+            console.warn("讀取重設版本失敗，改用本機快取：", err);
+        }
+    }
+
+    let storedRaw = localStorage.getItem("blessingVerse");
+    if (storedRaw) {
+        try {
+            const storedObj = JSON.parse(storedRaw);
+            const storedEpoch = storedObj.resetEpoch || 0;
+            if (storedObj.verse && storedEpoch >= serverResetEpoch) {
+                displayVerse(storedObj.verse);
+                return;
+            }
+        } catch (e) {
+            localStorage.removeItem("blessingVerse");
+        }
     }
 
     if (DEMO_MODE) {
-        localStorage.setItem("blessingVerse", JSON.stringify(DEMO_VERSE));
+        localStorage.setItem("blessingVerse", JSON.stringify({ verse: DEMO_VERSE, resetEpoch: serverResetEpoch }));
         displayVerse(DEMO_VERSE);
         return;
     }
 
     try {
-        const response = await fetch(GOOGLE_SCRIPT_URL);
+        const response = await fetch(withNoCache(GOOGLE_SCRIPT_URL), { cache: "no-store" });
         const verse = await response.json();
-        localStorage.setItem("blessingVerse", JSON.stringify(verse));
+        localStorage.setItem("blessingVerse", JSON.stringify({ verse, resetEpoch: serverResetEpoch }));
         displayVerse(verse);
     } catch (err) {
         console.error(err);
@@ -497,7 +524,7 @@ async function resetBlessing() {
     }
 
     try {
-        await fetch(`${GOOGLE_SCRIPT_URL}?action=reset`);
+        await fetch(withNoCache(`${GOOGLE_SCRIPT_URL}?action=reset`), { cache: "no-store" });
     } catch (err) {
         console.error("重設伺服器記錄時發生錯誤：", err);
     }
