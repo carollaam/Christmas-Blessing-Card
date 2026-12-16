@@ -2,1021 +2,813 @@
 <html lang="zh-HK">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Christmas Blessing Card | Shepherd International Church</title>
 
-<title>Christmas Blessing Card</title>
+<!-- 引入高級襯線字體 (思源宋體 + Cinzel + Playfair Display) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;1,400&display=swap" rel="stylesheet">
 
-
-
+<!-- 引入 html2canvas 用於儲存祝福卡圖片 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 <style>
-
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
+:root {
+    --gold-light: #fff6d6;
+    --gold-mid: #e6c25b;
+    --gold-dark: #9c7500;
+    --bg-navy: #09111e;
 }
 
-body{
-
-font-family: sans-serif;
-
-background:
-linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92)),
-url('https://images.unsplash.com/photo-1512389142860-9c449e58a543?q=80&w=1200');
-background-size:cover;
-
-
-min-height:100vh;
-padding:20px;
-display:flex;
-justify-content:center;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.container{
-width:100%;
-max-width:800px;
-text-align:center;
+body {
+    font-family: 'Noto Serif TC', serif;
+    background: 
+        radial-gradient(circle at 50% 0%, rgba(28, 48, 82, 0.85) 0%, rgba(9, 17, 30, 0.96) 75%),
+        url('https://images.unsplash.com/photo-1512389142860-9c449e58a543?q=80&w=1200');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    min-height: 100dvh;
+    padding: 24px 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    overflow-x: hidden;
 }
 
-.logo{
-max-width:160px;
-width:70%;
-margin-bottom:26px;
-
-filter:
-drop-shadow(
-    0 0 8px rgba(212,175,55,.25)
-);
-
+/* 右上角背景音樂開關 */
+.music-btn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(230, 194, 91, 0.4);
+    color: var(--gold-light);
+    padding: 8px 14px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-family: 'Noto Serif TC', serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
 }
 
-.title{
-font-size:30px;
-font-weight:700;
-line-height:1.35;
-color:#6f5200;
-margin-bottom:5px;
+.music-btn:hover {
+    background: rgba(230, 194, 91, 0.25);
 }
 
-.subtitle{
-font-size:15px;
-line-height:1.6;
-color:#8a8a8a;
-margin-bottom:30px;
+.music-btn.playing {
+    border-color: var(--gold-mid);
+    box-shadow: 0 0 15px rgba(230, 194, 91, 0.4);
 }
 
-.card{
-position:relative;
-width:100%;
-height:460px;
-border-radius:30px;
-overflow:hidden;
-background:
-linear-gradient(
-    135deg,
-    #fffdf7,
-    #fff1c7
-);
-
-border:
-1px solid rgba(212,175,55,.25);
-box-shadow:
-    0 15px 40px rgba(0,0,0,.10),
-    0 0 30px rgba(212,175,55,.15);
-animation:
-    floatCard 6s ease-in-out infinite,
-    glowCard 6s ease-in-out infinite;
+.container {
+    width: 100%;
+    max-width: 560px;
+    text-align: center;
+    position: relative;
+    z-index: 10;
 }
 
-@keyframes floatCard{
-
-0%{
-    transform:translateY(0px);
+.logo {
+    max-width: 155px;
+    width: 65%;
+    margin-bottom: 18px;
+    /* 讓深色/金色 Logo 在深藍背景下依然清晰發光 */
+    filter: brightness(1.15) drop-shadow(0 0 12px rgba(255, 235, 160, 0.45));
 }
 
-50%{
-    transform:translateY(-12px);
+.title {
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 2px;
+    background: linear-gradient(to right, #fff3c4, #e5be53, #fff3c4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 15px rgba(212, 175, 55, 0.2);
 }
 
-100%{
-    transform:translateY(0px);
+.subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 2.5px;
+    color: rgba(255, 246, 214, 0.75);
+    margin-bottom: 26px;
+    text-transform: uppercase;
 }
 
+/* 祝福卡片主體 */
+.card-wrapper {
+    position: relative;
+    animation: floatCard 6s ease-in-out infinite;
 }
 
-@keyframes glowCard{
-
-0%{
-
+.card {
+    position: relative;
+    width: 100%;
+    height: 450px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: radial-gradient(circle at top left, #fffef9 0%, #fcf4dc 60%, #f5e5b8 100%);
+    border: 1px solid rgba(230, 194, 91, 0.6);
     box-shadow:
-        0 15px 40px rgba(0,0,0,.10),
-        0 0 20px rgba(212,175,55,.10);
-
+        0 20px 50px rgba(0, 0, 0, 0.5),
+        0 0 35px rgba(212, 175, 55, 0.25);
 }
 
-50%{
-
-    box-shadow:
-        0 35px 70px rgba(0,0,0,.18),
-        0 0 60px rgba(212,175,55,.35);
-
+/* 卡片內縮奢華雙金線框 */
+.card::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgba(184, 142, 35, 0.35);
+    border-radius: 16px;
+    pointer-events: none;
+    z-index: 20;
 }
 
-100%{
-
-    box-shadow:
-        0 15px 40px rgba(0,0,0,.10),
-        0 0 20px rgba(212,175,55,.10);
-
+/* 卡片頂部星芒裝飾 */
+.card-star {
+    position: absolute;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #c59b27;
+    font-size: 18px;
+    opacity: 0.75;
+    z-index: 20;
+    pointer-events: none;
 }
 
+@keyframes floatCard {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
 }
 
-.verse{
-position:absolute;
-
-top:0;
-left:0;
-
-width:100%;
-height:100%;
-
-padding:40px;
-
-display:flex;
-flex-direction:column;
-justify-content:center;
-align-items:center;
-
-text-align:center;
-
-animation:
-fadeInVerse 1s ease;
-
+.verse {
+    position: absolute;
+    inset: 0;
+    padding: 48px 34px 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    z-index: 10;
 }
 
-.zh{
-font-size:24px;
-font-weight:600;
-line-height:1.9;
-color:#433200;
+.zh {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.85;
+    color: #3d2c00;
+    letter-spacing: 1px;
+    margin-bottom: 18px;
 }
 
-.en{
-font-size:15px;
-line-height:1.8;
-color:#75653c;
-font-style:italic;
+.divider {
+    width: 45px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #c59b27, transparent);
+    margin-bottom: 18px;
 }
 
-.ref{
-margin-top:25px;
-font-size:14px;
-font-weight:bold;
-color:#9c7500;
+.en {
+    font-family: 'Playfair Display', serif;
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: #6b5828;
+    font-style: italic;
 }
 
-#scratchCanvas{
-position:absolute;
-top:0;
-left:0;
-
-width:100%;
-height:100%;
-
-z-index:50;
-border-radius:30px;
-touch-action:none;
+.ref {
+    margin-top: 22px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #966f00;
+    letter-spacing: 1px;
+    line-height: 1.6;
 }
 
-.footer{
-margin-top:25px;
-line-height:1.8;
-color:#666;
+.ref-en {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.85;
 }
 
-.reset{
-font-size:12px;
-cursor:pointer;
-text-decoration:underline;
+#scratchCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 50;
+    border-radius: 24px;
+    touch-action: none;
+    cursor: grab;
 }
 
-.message{
-font-size:12px;
-margin-top:6px;
-color:#999;
+#scratchCanvas:active {
+    cursor: grabbing;
 }
 
-.blessing-id{
-position:absolute;
-bottom:15px;
-left:50%;
-transform:translateX(-50%);
-font-size:11px;
-color:#c5c5c5;
-letter-spacing:2px;
-z-index:60;
-opacity:0;
-transition:opacity .8s ease;
+.blessing-id {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    color: #a88734;
+    letter-spacing: 2.5px;
+    z-index: 30;
+    opacity: 0;
+    transition: opacity 0.8s ease;
 }
 
-.snow{
-
-position:fixed;
-inset:0;
-
-pointer-events:none;
-
-opacity:.9;
-
-background-image:
-
-radial-gradient(#ffffff 3px, transparent 3px),
-
-radial-gradient(#d4af37 2px, transparent 2px),
-
-radial-gradient(#ffffff 4px, transparent 4px);
-
-background-size:
-
-180px 180px,
-250px 250px,
-350px 350px;
-
-animation:
-snowFall 18s linear infinite;
-
+/* 刮開後出現的操作按鈕區 */
+.action-area {
+    margin-top: 22px;
+    min-height: 44px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.6s ease;
 }
 
-@keyframes snowFall{
-
-from{
-background-position:
-0 0,
-50px 0;
+.action-area.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
 }
 
-to{
-background-position:
-0 1000px,
-50px 1000px;
+.save-btn {
+    background: linear-gradient(135deg, #f3d479 0%, #c99b26 100%);
+    color: #2b1e00;
+    border: none;
+    padding: 11px 26px;
+    border-radius: 50px;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.35);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.save-btn:active {
+    transform: scale(0.96);
 }
 
-@keyframes fadeInVerse{
-
-from{
-
-opacity:0;
-transform:
-translateY(20px);
-
+.footer {
+    margin-top: 20px;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.55);
 }
 
-to{
-
-opacity:1;
-transform:
-translateY(0);
-
+.message {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
 }
 
+.reset {
+    font-size: 11.5px;
+    cursor: pointer;
+    text-decoration: underline;
+    color: rgba(255, 255, 255, 0.35);
+    transition: color 0.3s;
 }
 
-@media(max-width:768px){
-.card{
-    height:520px;
-}
+.reset:hover {
+    color: rgba(255, 255, 255, 0.75);
 }
 
-#particles{
-
-position:fixed;
-
-inset:0;
-
-pointer-events:none;
-
-overflow:hidden;
-
-z-index:999;
-
+/* 飄雪背景 */
+.snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.75;
+    background-image:
+        radial-gradient(rgba(255, 255, 255, 0.9) 2px, transparent 2px),
+        radial-gradient(rgba(243, 212, 121, 0.8) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(255, 255, 255, 0.6) 3px, transparent 3px);
+    background-size: 160px 160px, 230px 230px, 310px 310px;
+    animation: snowFall 22s linear infinite;
 }
 
-.particle{
-
-position:absolute;
-
-font-size:18px;
-
-animation:
-    burst 1.5s ease-out forwards;
-
+@keyframes snowFall {
+    from { background-position: 0 0, 50px 0, 100px 0; }
+    to { background-position: 0 960px, 50px 960px, 100px 960px; }
 }
 
-@keyframes burst{
-
-0%{
-
-    opacity:1;
-
-    transform:
-        translate(0,0)
-        scale(1);
-
+#particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 999;
 }
 
-100%{
-
-    opacity:0;
-
-    transform:
-        translate(
-            var(--x),
-            var(--y)
-        )
-        scale(0.3);
-
+.particle {
+    position: absolute;
+    font-size: 18px;
+    animation: burst 1.5s ease-out forwards;
 }
 
+@keyframes burst {
+    0% { opacity: 1; transform: translate(0, 0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(0.3); }
 }
 
-.reveal{
-
-animation:
-revealBlessing 2s ease-out forwards;
-
+/* 由刮開位置擴散的光芒動畫 */
+.reveal {
+    animation: revealBlessing 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes revealBlessing{
-
-from{
-    clip-path:
-    circle(
-        0% at 50% 50%
-    );
+@keyframes revealBlessing {
+    from { clip-path: circle(0% at var(--rx, 50%) var(--ry, 50%)); }
+    to { clip-path: circle(150% at var(--rx, 50%) var(--ry, 50%)); }
 }
 
-to{
-    clip-path:
-    circle(
-        150% at 50% 50%
-    );
+@media (max-width: 480px) {
+    .title { font-size: 23px; }
+    .card { height: 470px; }
+    .zh { font-size: 20px; }
+    .en { font-size: 14.5px; }
 }
-
-}
-
 </style>
 </head>
 
 <body>
 
+<!-- 聖誕音樂盒開關 -->
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()">
+    <span id="musicIcon">🔇</span>
+    <span id="musicText">聖誕音樂</span>
+</button>
+
 <div class="container">
+    <img
+        class="logo"
+        alt="Shepherd International Church"
+        src="https://static.wixstatic.com/media/a6bf68_517e552b76364f5a89ba8e87ab4ca217~mv2.png/v1/crop/x_0,y_0,w_601,h_131/fill/w_568,h_124,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6bf68_517e552b76364f5a89ba8e87ab4ca217~mv2.png"
+    >
 
-<img
-class="logo"
-src="https://static.wixstatic.com/media/a6bf68_517e552b76364f5a89ba8e87ab4ca217~mv2.png/v1/crop/x_0,y_0,w_601,h_131/fill/w_568,h_124,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6bf68_517e552b76364f5a89ba8e87ab4ca217~mv2.png">
+    <div class="title">
+        ✨ 為您準備了 ✨<br>一個特別的聖誕祝福
+    </div>
 
-<div class="title">
-✨ 為您準備了 ✨
-<br>
-一個特別的聖誕祝福
+    <div class="subtitle">
+        A Special Christmas Blessing for You
+    </div>
+
+    <div class="card-wrapper">
+        <div class="card" id="blessingCard">
+            <div class="card-star">✦</div>
+
+            <div class="verse" id="verseContainer">
+                <div class="zh" id="zhVerse">載入祝福中...</div>
+                <div class="divider"></div>
+                <div class="en" id="enVerse">Loading your blessing...</div>
+                <div class="ref" id="verseRef">Please wait...</div>
+            </div>
+
+            <div class="blessing-id" id="blessingId"></div>
+            <canvas id="scratchCanvas"></canvas>
+        </div>
+    </div>
+
+    <!-- 刮開後顯示儲存按鈕 -->
+    <div class="action-area" id="actionArea">
+        <button class="save-btn" id="saveBtn" onclick="saveCardAsImage()">
+            <span>📥</span> 儲存專屬祝福卡
+        </button>
+    </div>
+
+    <div class="footer">
+        <div class="message">Shepherd International Church | 2026</div>
+        <span class="reset" onclick="resetBlessing()">重設次序</span>
+    </div>
 </div>
-
-<div class="subtitle">
-A Special Christmas Blessing for You
-</div>
-
-<div class="card">
-
-<div
-class="verse"
-id="verseContainer">
-
-<div class="zh" id="zhVerse">
-載入中...
-</div>
-
-<div class="en" id="enVerse">
-Loading...
-</div>
-
-<div class="ref" id="verseRef">
-Please wait...
-</div>
-
-</div>
-
-<div class="blessing-id" id="blessingId"></div>
-
-<canvas id="scratchCanvas"></canvas>
-
-</div>
-
-<div class="footer">
-
-
-<div class="message">
-Shepherd International Church | 2026
-</div>
-
-
-<span
-class="reset"
-onclick="resetBlessing()">
-
-重設次序
-
-</span>
-
-
-
-</div>
-
-</div>
-
-<script>
-
-const DEMO_MODE = false;
-
-const GOOGLE_SCRIPT_URL =
-"https://script.google.com/macros/s/AKfycbym-Tnz-I0fqaQBDwOb7IzVx_0DFmTIbXxid9qGPmqjwFh_LDtBNF2IA4gT2N6wg0CknQ/exec";
-
-const DEMO_VERSE = {
-
-zh:
-"你當剛強壯膽！不要懼怕，也不要驚惶；因為你無論往哪裡去，耶和華你的神必與你同在。",
-
-en:
-"Be strong and courageous. Do not be afraid or discouraged, for the Lord your God will be with you wherever you go.",
-
-refZh:
-"約書亞記 1:9",
-
-refEn:
-"Joshua 1:9"
-
-};
-
-async function loadVerse(){
-
-let stored =
-localStorage.getItem(
-"blessingVerse"
-);
-
-if(stored){
-
-const verse =
-JSON.parse(stored);
-
-displayVerse(verse);
-
-return;
-}
-
-if(DEMO_MODE){
-
-localStorage.setItem(
-"blessingVerse",
-JSON.stringify(DEMO_VERSE)
-);
-
-displayVerse(DEMO_VERSE);
-
-return;
-}
-
-try{
-
-const response =
-await fetch(
-GOOGLE_SCRIPT_URL
-);
-
-const verse =
-await response.json();
-
-localStorage.setItem(
-"blessingVerse",
-JSON.stringify(verse)
-);
-
-displayVerse(verse);
-
-}catch(err){
-
-console.error(err);
-
-displayVerse(DEMO_VERSE);
-
-}
-
-}
-
-function displayVerse(data){
-
-document.getElementById(
-"zhVerse"
-).innerText =
-data.zh || data.verseZh;
-
-document.getElementById(
-"enVerse"
-).innerText =
-data.en || data.verseEn;
-
-document.getElementById(
-"verseRef"
-).innerHTML =
-(data.refZh || "") +
-"<br>" +
-(data.refEn || "");
-
-if(data.id){
-
-document.getElementById("blessingId").innerHTML =
-    "Card #" +
-    String(data.id).padStart(3,"0");
-
-}
-}
-
-function resetBlessing(){
-
-let pass =
-prompt("請輸入密碼");
-
-if(pass==="0000"){
-
-localStorage.removeItem(
-"blessingVerse"
-);
-
-alert("已重設");
-
-location.reload();
-
-}else{
-
-alert("密碼錯誤");
-
-}
-
-}
-
-const canvas =
-document.getElementById(
-"scratchCanvas"
-);
-
-const ctx =
-canvas.getContext("2d");
-
-function resizeCanvas(){
-
-const card =
-document.querySelector(".card");
-
-canvas.width =
-card.clientWidth;
-
-canvas.height =
-card.clientHeight;
-
-drawGoldLayer();
-
-}
-
-function drawGoldLayer(){
-
-ctx.clearRect(
-0,
-0,
-canvas.width,
-canvas.height
-);
-
-const gradient =
-ctx.createLinearGradient(
-0,
-0,
-canvas.width,
-canvas.height
-);
-
-gradient.addColorStop(
-0,
-"#fff8c8"
-);
-
-gradient.addColorStop(
-0.25,
-"#f9d95d"
-);
-
-gradient.addColorStop(
-0.5,
-"#d4af37"
-);
-
-gradient.addColorStop(
-0.75,
-"#f5cf5f"
-);
-
-gradient.addColorStop(
-1,
-"#fff8d1"
-);
-
-ctx.fillStyle =
-gradient;
-
-ctx.fillRect(
-0,
-0,
-canvas.width,
-canvas.height
-);
-
-ctx.fillStyle =
-"white";
-
-ctx.textAlign =
-"center";
-
-ctx.font =
-"bold 24px sans-serif";
-
-ctx.fillText(
-"用手指抹開金色塗層",
-canvas.width/2,
-canvas.height/2-15
-);
-
-ctx.font =
-"14px sans-serif";
-
-ctx.fillText(
-"scratch off the gold foil with your finger",
-canvas.width/2,
-canvas.height/2+20
-);
-
-}
-
-resizeCanvas();
-
-window.addEventListener(
-"resize",
-resizeCanvas
-);
-
-let scratching=false;
-let revealed = false;
-
-function scratch(x,y){
-
-revealX = x;
-revealY = y;
-
-ctx.globalCompositeOperation =
-"destination-out";
-
-ctx.beginPath();
-
-ctx.arc(
-    x,
-    y,
-    28,
-    0,
-    Math.PI*2
-);
-
-ctx.fill();
-
-if(!window.sparkleCooldown){
-
-    playMagicSparkle();
-
-    window.sparkleCooldown = true;
-
-    setTimeout(()=>{
-
-        window.sparkleCooldown = false;
-
-    },150);
-
-}
-
-checkReveal();
-
-}
-
-
-function checkReveal(){
-
-const imageData =
-ctx.getImageData(
-0,
-0,
-canvas.width,
-canvas.height
-);
-
-const pixels =
-imageData.data;
-
-let transparent = 0;
-
-for(
-let i=3;
-i<pixels.length;
-i+=4
-){
-
-if(
-pixels[i]===0
-){
-transparent++;
-}
-
-}
-
-let percent =
-transparent /
-(canvas.width *
- canvas.height);
-
- if(percent > 0.08 && !revealed){
-
-revealed = true;
-
-playRevealSound();
-
-createBlessingBurst();
-
-const verse =
-  document.querySelector(".verse");
-
-verse.style.setProperty(
-  "--rx",
-  revealX + "px"
-);
-
-verse.style.setProperty(
-  "--ry",
-  revealY + "px"
-);
-
-verse.classList.add("reveal");
-
-canvas.style.transition =
-"opacity 2.8s ease";
-
-canvas.style.opacity = "0";
-
-canvas.style.pointerEvents =
-  "none";
-
-document.getElementById(
-   "blessingId"
-).style.opacity = "1";
-
-}
-
-}
-
-canvas.addEventListener(
-"mousedown",
-()=>scratching=true
-);
-
-canvas.addEventListener(
-"mouseup",
-()=>scratching=false
-);
-
-canvas.addEventListener(
-"mousemove",
-(e)=>{
-
-if(!scratching) return;
-
-const r =
-canvas.getBoundingClientRect();
-
-scratch(
-e.clientX-r.left,
-e.clientY-r.top
-);
-
-}
-);
-
-canvas.addEventListener(
-"touchstart",
-()=>{
-scratching=true;
-}
-);
-
-canvas.addEventListener(
-"touchend",
-()=>{
-scratching=false;
-}
-);
-
-canvas.addEventListener(
-"touchmove",
-(e)=>{
-
-const r =
-canvas.getBoundingClientRect();
-
-scratch(
-e.touches[0].clientX-r.left,
-e.touches[0].clientY-r.top
-);
-
-}
-);
-
-loadVerse();
-
-
-
-
-function playRevealSound(){
-
-const ctx =
-    new (window.AudioContext ||
-    window.webkitAudioContext)();
-
-const notes = [
-    1047,
-    1319,
-    1568,
-    2093
-];
-
-notes.forEach((freq,i)=>{
-
-    const osc =
-        ctx.createOscillator();
-
-    const gain =
-        ctx.createGain();
-
-    osc.type = "sine";
-
-    osc.frequency.value =
-        freq;
-
-    osc.connect(gain);
-
-    gain.connect(
-        ctx.destination
-    );
-
-    gain.gain.setValueAtTime(
-        0.001,
-        ctx.currentTime + i*0.08
-    );
-
-    gain.gain.exponentialRampToValueAtTime(
-        0.05,
-        ctx.currentTime + i*0.08 + 0.03
-    );
-
-    gain.gain.exponentialRampToValueAtTime(
-        0.0001,
-        ctx.currentTime + i*0.08 + 0.5
-    );
-
-    osc.start(
-        ctx.currentTime + i*0.08
-    );
-
-    osc.stop(
-        ctx.currentTime + i*0.08 + 0.5
-    );
-
-});
-
-}
-
-
-function playMagicSparkle(){
-
-const ctx =
-    new (window.AudioContext ||
-    window.webkitAudioContext)();
-
-const osc =
-    ctx.createOscillator();
-
-const gain =
-    ctx.createGain();
-
-osc.type =
-    "triangle";
-
-osc.frequency.value =
-    2200;
-
-osc.connect(gain);
-
-gain.connect(
-    ctx.destination
-);
-
-gain.gain.value =
-    0.01;
-
-osc.start();
-
-osc.stop(
-    ctx.currentTime + 0.02
-);
-
-}
-
-function createBlessingBurst(){
-
-const card =
-canvas.getBoundingClientRect();
-
-const container =
-    document.getElementById(
-        "particles"
-    );
-
-const icons = [
-   "✨",
-   "✨",
-   "⭐",
-   "❅",
-   "❄️",
-   "✦"
-];
-
-for(let i=0;i<12;i++){
-
-    const particle =
-        document.createElement("div");
-
-    particle.className =
-        "particle";
-
-    particle.innerHTML =
-        icons[
-            Math.floor(
-                Math.random() *
-                icons.length
-            )
-        ];
-
-    particle.style.left =
-    (card.left + revealX) + "px";
-
-    particle.style.top =
-    (card.top + revealY) + "px";
-
-    particle.style.setProperty(
-        "--x",
-        (Math.random()*300-150)
-        + "px"
-    );
-
-    particle.style.setProperty(
-        "--y",
-        (Math.random()*300-150)
-        + "px"
-    );
-
-    container.appendChild(
-        particle
-    );
-
-    setTimeout(()=>{
-
-        particle.remove();
-
-    },1500);
-
-}
-
-}
-
-</script>
 
 <div class="snow"></div>
 <div id="particles"></div>
+
+<script>
+const DEMO_MODE = false;
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbym-Tnz-I0fqaQBDwOb7IzVx_0DFmTIbXxid9qGPmqjwFh_LDtBNF2IA4gT2N6wg0CknQ/exec";
+
+const DEMO_VERSE = {
+    id: 1,
+    zh: "你當剛強壯膽！不要懼怕，也不要驚惶；因為你無論往哪裡去，耶和華你的神必與你同在。",
+    en: "Be strong and courageous. Do not be afraid or discouraged, for the Lord your God will be with you wherever you go.",
+    refZh: "約書亞記 1:9",
+    refEn: "Joshua 1:9"
+};
+
+async function loadVerse() {
+    let stored = localStorage.getItem("blessingVerse");
+    if (stored) {
+        displayVerse(JSON.parse(stored));
+        return;
+    }
+
+    if (DEMO_MODE) {
+        localStorage.setItem("blessingVerse", JSON.stringify(DEMO_VERSE));
+        displayVerse(DEMO_VERSE);
+        return;
+    }
+
+    try {
+        const response = await fetch(GOOGLE_SCRIPT_URL);
+        const verse = await response.json();
+        localStorage.setItem("blessingVerse", JSON.stringify(verse));
+        displayVerse(verse);
+    } catch (err) {
+        console.error(err);
+        displayVerse(DEMO_VERSE);
+    }
+}
+
+function displayVerse(data) {
+    document.getElementById("zhVerse").innerText = data.zh || data.verseZh;
+    document.getElementById("enVerse").innerText = data.en || data.verseEn;
+    document.getElementById("verseRef").innerHTML =
+        (data.refZh || "") +
+        `<br><span class="ref-en">${data.refEn || ""}</span>`;
+
+    if (data.id) {
+        document.getElementById("blessingId").innerText =
+            "BLESSING #" + String(data.id).padStart(3, "0");
+    }
+}
+
+function resetBlessing() {
+    let pass = prompt("請輸入管理員密碼");
+    if (pass === "0000") {
+        localStorage.removeItem("blessingVerse");
+        alert("已重設祝福卡");
+        location.reload();
+    } else if (pass !== null) {
+        alert("密碼錯誤");
+    }
+}
+
+/* --- 刮刮卡 Canvas 邏輯 --- */
+const canvas = document.getElementById("scratchCanvas");
+const ctx = canvas.getContext("2d");
+let scratching = false;
+let revealed = false;
+let revealX = 0;
+let revealY = 0;
+
+function resizeCanvas() {
+    if (revealed) return;
+    const card = document.querySelector(".card");
+    canvas.width = card.clientWidth;
+    canvas.height = card.clientHeight;
+    drawGoldLayer();
+}
+
+function drawGoldLayer() {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // 1. 奢華香檳金漸層底色
+    const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    gradient.addColorStop(0, "#f9e79f");
+    gradient.addColorStop(0.25, "#e5be53");
+    gradient.addColorStop(0.5, "#c59824");
+    gradient.addColorStop(0.75, "#ebd075");
+    gradient.addColorStop(1, "#f7e396");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // 2. 加入細微金屬閃粉雜訊質感
+    for (let i = 0; i < 1800; i++) {
+        const x = Math.random() * canvas.width;
+        const y = Math.random() * canvas.height;
+        const size = Math.random() * 1.6;
+        ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.28)" : "rgba(130,95,0,0.12)";
+        ctx.fillRect(x, y, size, size);
+    }
+
+    // 3. 繪製內縮金箔邊框線
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
+
+    // 4. 中央伯利恆之星水印
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2 - 55;
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 26);
+    ctx.quadraticCurveTo(cx, cy, cx + 20, cy);
+    ctx.quadraticCurveTo(cx, cy, cx, cy + 26);
+    ctx.quadraticCurveTo(cx, cy, cx - 20, cy);
+    ctx.quadraticCurveTo(cx, cy, cx, cy - 26);
+    ctx.fill();
+    ctx.restore();
+
+    // 5. 提示文字
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "rgba(110, 80, 0, 0.45)";
+    ctx.shadowBlur = 6;
+    ctx.textAlign = "center";
+
+    ctx.font = "bold 21px 'Noto Serif TC', serif";
+    ctx.fillText("用手指抹開金色塗層", canvas.width / 2, canvas.height / 2 + 5);
+
+    ctx.font = "13px 'Cinzel', serif";
+    ctx.fillText("SCRATCH OFF THE GOLD FOIL", canvas.width / 2, canvas.height / 2 + 34);
+    ctx.shadowBlur = 0;
+}
+
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+function scratch(x, y) {
+    if (revealed) return;
+    revealX = x;
+    revealY = y;
+
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(x, y, 30, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (!window.sparkleCooldown) {
+        playMagicSparkle();
+        spawnMiniSparkle(x, y);
+        window.sparkleCooldown = true;
+        setTimeout(() => { window.sparkleCooldown = false; }, 120);
+    }
+
+    checkReveal();
+}
+
+function checkReveal() {
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const pixels = imageData.data;
+    let transparent = 0;
+
+    // 隔點採樣提升手機運算流暢度
+    for (let i = 3; i < pixels.length; i += 16) {
+        if (pixels[i] === 0) transparent++;
+    }
+
+    const totalSampled = pixels.length / 16;
+    const percent = transparent / totalSampled;
+
+    // 調高至刮開 25% 先觸發完整揭曉，增加刮卡儀式感
+    if (percent > 0.25 && !revealed) {
+        revealed = true;
+        playRevealSound();
+        createBlessingBurst();
+
+        const verse = document.querySelector(".verse");
+        verse.style.setProperty("--rx", revealX + "px");
+        verse.style.setProperty("--ry", revealY + "px");
+        verse.classList.add("reveal");
+
+        canvas.style.transition = "opacity 1.6s ease";
+        canvas.style.opacity = "0";
+        canvas.style.pointerEvents = "none";
+
+        document.getElementById("blessingId").style.opacity = "1";
+        setTimeout(() => {
+            document.getElementById("actionArea").classList.add("visible");
+        }, 800);
+    }
+}
+
+// 滑鼠事件
+canvas.addEventListener("mousedown", (e) => {
+    scratching = true;
+    const r = canvas.getBoundingClientRect();
+    scratch(e.clientX - r.left, e.clientY - r.top);
+});
+window.addEventListener("mouseup", () => scratching = false);
+canvas.addEventListener("mousemove", (e) => {
+    if (!scratching) return;
+    const r = canvas.getBoundingClientRect();
+    scratch(e.clientX - r.left, e.clientY - r.top);
+});
+
+// 手機觸控事件（一按落去即刻刮開）
+canvas.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    scratching = true;
+    const r = canvas.getBoundingClientRect();
+    scratch(e.touches[0].clientX - r.left, e.touches[0].clientY - r.top);
+}, { passive: false });
+
+canvas.addEventListener("touchend", () => scratching = false);
+canvas.addEventListener("touchmove", (e) => {
+    e.preventDefault();
+    if (!scratching) return;
+    const r = canvas.getBoundingClientRect();
+    scratch(e.touches[0].clientX - r.left, e.touches[0].clientY - r.top);
+}, { passive: false });
+
+loadVerse();
+
+/* --- 儲存祝福卡成圖片 --- */
+async function saveCardAsImage() {
+    const btn = document.getElementById("saveBtn");
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = "<span>⏳</span> 正在生成圖片...";
+    btn.disabled = true;
+
+    try {
+        const card = document.getElementById("blessingCard");
+        const canvasImg = await html2canvas(card, {
+            scale: 2, // 2倍高清解析度
+            backgroundColor: null,
+            useCORS: true
+        });
+
+        const link = document.createElement("a");
+        link.download = "Christmas-Blessing-2026.png";
+        link.href = canvasImg.toDataURL("image/png");
+        link.click();
+    } catch (err) {
+        alert("儲存失敗，請直接截圖保存祝福卡 ✨");
+    } finally {
+        btn.innerHTML = originalHTML;
+        btn.disabled = false;
+    }
+}
+
+/* --- 粒子與音效 --- */
+function spawnMiniSparkle(x, y) {
+    const card = canvas.getBoundingClientRect();
+    const container = document.getElementById("particles");
+    const p = document.createElement("div");
+    p.className = "particle";
+    p.innerHTML = "✦";
+    p.style.fontSize = "12px";
+    p.style.color = "#ffe885";
+    p.style.left = (card.left + x) + "px";
+    p.style.top = (card.top + y) + "px";
+    p.style.setProperty("--x", (Math.random() * 60 - 30) + "px");
+    p.style.setProperty("--y", (Math.random() * 60 + 10) + "px");
+    container.appendChild(p);
+    setTimeout(() => p.remove(), 900);
+}
+
+function createBlessingBurst() {
+    const card = canvas.getBoundingClientRect();
+    const container = document.getElementById("particles");
+    const icons = ["✨", "⭐", "❄️", "✦", "🌟"];
+
+    for (let i = 0; i < 18; i++) {
+        const particle = document.createElement("div");
+        particle.className = "particle";
+        particle.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+        particle.style.left = (card.left + revealX) + "px";
+        particle.style.top = (card.top + revealY) + "px";
+        particle.style.setProperty("--x", (Math.random() * 340 - 170) + "px");
+        particle.style.setProperty("--y", (Math.random() * 340 - 170) + "px");
+        container.appendChild(particle);
+        setTimeout(() => particle.remove(), 1500);
+    }
+}
+
+let audioCtx = null;
+function getAudioContext() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+    }
+    return audioCtx;
+}
+
+function playMagicSparkle() {
+    const ctx = getAudioContext();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = 2000 + Math.random() * 600;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    gain.gain.setValueAtTime(0.012, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.04);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.04);
+}
+
+function playRevealSound() {
+    const ctx = getAudioContext();
+    const notes = [1046.5, 1318.5, 1568.0, 2093.0]; // C6, E6, G6, C7
+    notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const t = ctx.currentTime + i * 0.09;
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(0.06, t + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
+
+        osc.start(t);
+        osc.stop(t + 0.65);
+    });
+}
+
+/* --- 內置聖誕八音盒旋律 (Silent Night) --- */
+let musicPlaying = false;
+let musicTimer = null;
+
+function toggleMusic() {
+    const btn = document.getElementById("musicBtn");
+    const icon = document.getElementById("musicIcon");
+    const text = document.getElementById("musicText");
+
+    if (musicPlaying) {
+        musicPlaying = false;
+        clearTimeout(musicTimer);
+        btn.classList.remove("playing");
+        icon.innerText = "🔇";
+        text.innerText = "聖誕音樂";
+    } else {
+        musicPlaying = true;
+        btn.classList.add("playing");
+        icon.innerText = "🎵";
+        text.innerText = "播放中";
+        playSilentNightLoop();
+    }
+}
+
+function playSilentNightLoop() {
+    if (!musicPlaying) return;
+    const ctx = getAudioContext();
+
+    // Silent Night 簡化八音盒音符 [頻率, 拍子秒數]
+    const melody = [
+        [392.00, 0.75], [440.00, 0.25], [392.00, 0.5], [329.63, 1.5],
+        [392.00, 0.75], [440.00, 0.25], [392.00, 0.5], [329.63, 1.5],
+        [587.33, 1.0],  [587.33, 0.5],  [493.88, 1.5],
+        [523.25, 1.0],  [523.25, 0.5],  [392.00, 1.5]
+    ];
+
+    let offset = 0;
+    melody.forEach(([freq, dur]) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const start = ctx.currentTime + offset;
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.025, start + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur * 0.95);
+
+        osc.start(start);
+        osc.stop(start + dur);
+        offset += dur;
+    });
+
+    musicTimer = setTimeout(playSilentNightLoop, (offset + 0.8) * 1000);
+}
+</script>
 
 </body>
 </html>
