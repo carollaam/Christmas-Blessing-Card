@@ -121,7 +121,7 @@ body {
 .card {
     position: relative;
     width: 100%;
-    height: 450px;
+    height: 460px;
     border-radius: 24px;
     overflow: hidden;
     background: radial-gradient(circle at top left, #fffef9 0%, #fcf4dc 60%, #f5e5b8 100%);
@@ -142,17 +142,18 @@ body {
     z-index: 20;
 }
 
-/* 卡片頂部星芒裝飾 */
+/* 卡片頂部星芒／羊抽獎裝飾 */
 .card-star {
     position: absolute;
-    top: 24px;
+    top: 22px;
     left: 50%;
     transform: translateX(-50%);
     color: #c59b27;
     font-size: 18px;
-    opacity: 0.75;
+    opacity: 0.85;
     z-index: 20;
     pointer-events: none;
+    white-space: nowrap;
 }
 
 @keyframes floatCard {
@@ -163,7 +164,7 @@ body {
 .verse {
     position: absolute;
     inset: 0;
-    padding: 48px 34px 44px;
+    padding: 52px 34px 70px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -197,19 +198,19 @@ body {
 }
 
 .ref {
-    margin-top: 22px;
+    margin-top: 24px;
     font-size: 13.5px;
     font-weight: 700;
     color: #966f00;
-    letter-spacing: 1px;
+    letter-spacing: 1.2px;
     line-height: 1.6;
 }
 
 .ref-en {
     font-family: 'Cinzel', serif;
-    font-size: 12px;
-    font-weight: 600;
-    opacity: 0.85;
+    font-size: 12.5px;
+    font-weight: 700;
+    opacity: 0.92;
 }
 
 #scratchCanvas {
@@ -234,12 +235,13 @@ body {
     left: 50%;
     transform: translateX(-50%);
     font-family: 'Cinzel', serif;
-    font-size: 11px;
-    color: #a88734;
-    letter-spacing: 2.5px;
+    font-size: 10px;
+    color: rgba(168, 135, 52, 0.45);
+    letter-spacing: 2px;
     z-index: 30;
     opacity: 0;
     transition: opacity 0.8s ease;
+    white-space: nowrap;
 }
 
 /* 刮開後出現的操作按鈕區 */
@@ -265,7 +267,7 @@ body {
     background: linear-gradient(135deg, #f3d479 0%, #c99b26 100%);
     color: #2b1e00;
     border: none;
-    padding: 11px 26px;
+    padding: 11px 28px;
     border-radius: 50px;
     font-family: 'Noto Serif TC', serif;
     font-size: 14.5px;
@@ -359,7 +361,7 @@ body {
 
 @media (max-width: 480px) {
     .title { font-size: 23px; }
-    .card { height: 470px; }
+    .card { height: 480px; }
     .zh { font-size: 20px; }
     .en { font-size: 14.5px; }
 }
@@ -391,7 +393,7 @@ body {
 
     <div class="card-wrapper">
         <div class="card" id="blessingCard">
-            <div class="card-star">✦</div>
+            <div class="card-star" id="cardStar">✦</div>
 
             <div class="verse" id="verseContainer">
                 <div class="zh" id="zhVerse">載入祝福中...</div>
@@ -408,7 +410,7 @@ body {
     <!-- 刮開後顯示儲存按鈕 -->
     <div class="action-area" id="actionArea">
         <button class="save-btn" id="saveBtn" onclick="saveCardAsImage()">
-            <span>📥</span> 儲存專屬祝福卡
+            <span id="saveIcon">✦</span> 儲存祝福卡
         </button>
     </div>
 
@@ -423,14 +425,14 @@ body {
 
 <script>
 const DEMO_MODE = false;
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbym-Tnz-I0fqaQBDwOb7IzVx_0DFmTIbXxid9qGPmqjwFh_LDtBNF2IA4gT2N6wg0CknQ/exec";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJ0w-xR3qzLHJUYr8qp8-5Fw-jPpgIyMR_wxbkTeK7ImyinWm37qL9z-VWVM7tC3n3Ew/exec";
 
 const DEMO_VERSE = {
     id: 1,
-    zh: "你當剛強壯膽！不要懼怕，也不要驚惶；因為你無論往哪裡去，耶和華你的神必與你同在。",
-    en: "Be strong and courageous. Do not be afraid or discouraged, for the Lord your God will be with you wherever you go.",
-    refZh: "約書亞記 1:9",
-    refEn: "Joshua 1:9"
+    ref: "申命記 Deuteronomy 31:8",
+    zh: "耶和華必在你前面行；他必與你同在，必不撇下你，也不丟棄你。不要懼怕，也不要驚惶。",
+    en: "The LORD himself goes before you and will be with you; he will never leave you nor forsake you. Do not be afraid; do not be discouraged.",
+    prize: "🐑"
 };
 
 async function loadVerse() {
@@ -458,11 +460,26 @@ async function loadVerse() {
 }
 
 function displayVerse(data) {
-    document.getElementById("zhVerse").innerText = data.zh || data.verseZh;
-    document.getElementById("enVerse").innerText = data.en || data.verseEn;
-    document.getElementById("verseRef").innerHTML =
-        (data.refZh || "") +
-        `<br><span class="ref-en">${data.refEn || ""}</span>`;
+    document.getElementById("zhVerse").innerText = data.zh || data.verseZh || "";
+    document.getElementById("enVerse").innerText = data.en || data.verseEn || "";
+
+    // 直接顯示 Google Sheet 嘅 Ref 欄位（例如：申命記 Deuteronomy 31:8），並為英文書卷套用 .ref-en 樣式
+    const rawRef = (data.ref || data.Ref || "").trim();
+    document.getElementById("verseRef").innerHTML = rawRef.replace(
+        /([A-Za-z][A-Za-z0-9\s]*[A-Za-z])/,
+        '<span class="ref-en">$1</span>'
+    );
+
+    // 抽中「羊 🐑」獎品標記時顯示小羊圖示
+    const starEl = document.getElementById("cardStar");
+    const prizeVal = String(data.prize || data.Prize || "");
+    if (prizeVal.includes("🐑")) {
+        starEl.innerHTML = "✦ 🐑 ✦";
+        starEl.style.fontSize = "20px";
+    } else {
+        starEl.innerHTML = "✦";
+        starEl.style.fontSize = "18px";
+    }
 
     if (data.id) {
         document.getElementById("blessingId").innerText =
@@ -470,15 +487,25 @@ function displayVerse(data) {
     }
 }
 
-function resetBlessing() {
-    let pass = prompt("請輸入管理員密碼");
-    if (pass === "0000") {
-        localStorage.removeItem("blessingVerse");
-        alert("已重設祝福卡");
-        location.reload();
-    } else if (pass !== null) {
+async function resetBlessing() {
+    const pass = prompt("請輸入管理員密碼");
+    if (pass === null) return;
+
+    if (pass !== "0000") {
         alert("密碼錯誤");
+        return;
     }
+
+    try {
+        await fetch(`${GOOGLE_SCRIPT_URL}?action=reset`);
+    } catch (err) {
+        console.error("重設伺服器記錄時發生錯誤：", err);
+    }
+
+    localStorage.removeItem("blessingVerse");
+    localStorage.removeItem("blessingRevealed");
+    alert("已重設所有已睇記錄，將由第 1 句重新開始");
+    location.reload();
 }
 
 /* --- 刮刮卡 Canvas 邏輯 --- */
@@ -511,7 +538,7 @@ function drawGoldLayer() {
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // 2. 加入細微金屬閃粉雜訊質感
+    // 2. 細微金屬閃粉質感
     for (let i = 0; i < 1800; i++) {
         const x = Math.random() * canvas.width;
         const y = Math.random() * canvas.height;
@@ -520,7 +547,7 @@ function drawGoldLayer() {
         ctx.fillRect(x, y, size, size);
     }
 
-    // 3. 繪製內縮金箔邊框線
+    // 3. 內縮金箔邊框線
     ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
