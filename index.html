@@ -456,55 +456,140 @@ function withNoCache(url) {
     return `${url}${sep}_t=${Date.now()}`;
 }
 
-async function loadVerse() {
-    let serverResetEpoch = 0;
+let currentActiveEpoch = null;
+let isSyncingReset = false;
 
-    if (!DEMO_MODE) {
-        try {
-            const statusRes = await fetch(withNoCache(`${GOOGLE_SCRIPT_URL}?action=status`), { cache: "no-store" });
-            const statusData = await statusRes.json();
-            if (statusData && typeof statusData.resetEpoch === "number") {
-                serverResetEpoch = statusData.resetEpoch;
-            }
-        } catch (err) {
-            console.warn("讀取重設版本失敗，改用本機快取：", err);
-        }
+function resetScratchCardUI() {
+    revealed = false;
+    scratching = false;
+    revealX = 0;
+    revealY = 0;
+
+    const verse = document.querySelector(".verse");
+    if (verse) {
+        verse.classList.remove("reveal");
+        verse.style.removeProperty("--rx");
+        verse.style.removeProperty("--ry");
     }
 
-    let storedRaw = localStorage.getItem("blessingVerse");
-    if (storedRaw) {
-        try {
-            const storedObj = JSON.parse(storedRaw);
-            const storedEpoch = storedObj.resetEpoch || 0;
-            if (storedObj.verse && storedEpoch >= serverResetEpoch) {
-                displayVerse(storedObj.verse);
-                return;
-            }
-        } catch (e) {
-            localStorage.removeItem("blessingVerse");
-        }
-    }
+    const actionEl = document.getElementById("actionArea");
+    if (actionEl) actionEl.classList.remove("visible");
 
-    if (DEMO_MODE) {
-        localStorage.setItem("blessingVerse", JSON.stringify({ verse: DEMO_VERSE, resetEpoch: serverResetEpoch }));
-        displayVerse(DEMO_VERSE);
-        return;
+    const idEl = document.getElementById("blessingId");
+    if (idEl) idEl.style.opacity = "0";
+
+    const scratchEl = document.getElementById("scratchCanvas");
+    if (scratchEl) {
+        scratchEl.style.display = "block";
+        scratchEl.style.transition = "none";
+        scratchEl.style.opacity = "1";
+        scratchEl.style.pointerEvents = "auto";
+        resizeCanvas();
     }
+}
+
+async function fetchServerResetEpoch() {
+    if (DEMO_MODE) return 0;
+    const statusRes = await fetch(withNoCache(`${GOOGLE_SCRIPT_URL}?action=status`), { cache: "no-store" });
+    const statusData = await statusRes.json();
+    if (statusData && typeof statusData.resetEpoch === "number") {
+        return statusData.resetEpoch;
+    }
+    return 0;
+}
+
+async function loadVerse(forceFreshAfterReset = false) {
+    if (isSyncingReset) return;
+    isSyncingReset = true;
 
     try {
+        let serverResetEpoch = 0;
+        let gotStatus = false;
+
+        if (!DEMO_MODE) {
+            try {
+                serverResetEpoch = await fetchServerResetEpoch();
+                gotStatus = true;
+            } catch (err) {
+                console.warn("讀取重設版本失敗，改用本機快取：", err);
+            }
+        }
+
+        let storedRaw = localStorage.getItem("blessingVerse");
+        let storedObj = null;
+        if (storedRaw) {
+            try {
+                storedObj = JSON.parse(storedRaw);
+            } catch (e) {
+                localStorage.removeItem("blessingVerse");
+            }
+        }
+
+        const storedEpoch = storedObj && typeof storedObj.resetEpoch === "number" ? storedObj.resetEpoch : 0;
+        const epochChanged = gotStatus && (
+            forceFreshAfterReset ||
+            (currentActiveEpoch !== null && serverResetEpoch > currentActiveEpoch) ||
+            (storedObj && storedEpoch < serverResetEpoch)
+        );
+
+        if (epochChanged) {
+            localStorage.removeItem("blessingVerse");
+            localStorage.removeItem("blessingRevealed");
+            storedObj = null;
+            resetScratchCardUI();
+        }
+
+        if (!epochChanged && storedObj && storedObj.verse && (!gotStatus || storedEpoch >= serverResetEpoch)) {
+            currentActiveEpoch = storedEpoch;
+            displayVerse(storedObj.verse);
+            return;
+        }
+
+        if (DEMO_MODE) {
+            currentActiveEpoch = serverResetEpoch;
+            localStorage.setItem("blessingVerse", JSON.stringify({ verse: DEMO_VERSE, resetEpoch: serverResetEpoch }));
+            displayVerse(DEMO_VERSE);
+            return;
+        }
+
         const response = await fetch(withNoCache(GOOGLE_SCRIPT_URL), { cache: "no-store" });
         const verse = await response.json();
+        currentActiveEpoch = serverResetEpoch;
+
         if (verse && verse.soldOut) {
             displayVerse(verse);
             return;
         }
+
         localStorage.setItem("blessingVerse", JSON.stringify({ verse, resetEpoch: serverResetEpoch }));
         displayVerse(verse);
     } catch (err) {
         console.error(err);
         displayVerse(DEMO_VERSE);
+    } finally {
+        isSyncingReset = false;
     }
 }
+
+async function checkGlobalResetUpdates() {
+    if (DEMO_MODE || isSyncingReset) return;
+    try {
+        const latestEpoch = await fetchServerResetEpoch();
+        if (currentActiveEpoch !== null && latestEpoch > currentActiveEpoch) {
+            await loadVerse(true);
+        }
+    } catch (e) {
+        // 忽略短暫網絡波動
+    }
+}
+
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+        checkGlobalResetUpdates();
+    }
+});
+
+setInterval(checkGlobalResetUpdates, 20000);
 
 function displayVerse(data) {
     if (data && data.soldOut) {
@@ -636,9 +721,10 @@ async function resetBlessing() {
         console.error("重設伺服器記錄時發生錯誤：", err);
     }
 
+    currentActiveEpoch = null;
     localStorage.removeItem("blessingVerse");
     localStorage.removeItem("blessingRevealed");
-    alert("已重設所有已睇記錄，將由第 1 句重新開始");
+    alert("已重設所有已睇記錄，其他裝置亦會同步由第 1 句重新開始");
     location.reload();
 }
 
