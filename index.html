@@ -121,7 +121,7 @@ body {
 .card {
     position: relative;
     width: 100%;
-    height: 460px;
+    height: 430px;
     border-radius: 24px;
     overflow: hidden;
     background: radial-gradient(circle at top left, #fffef9 0%, #fcf4dc 60%, #f5e5b8 100%);
@@ -145,7 +145,7 @@ body {
 /* 卡片頂部星芒／羊抽獎裝飾 */
 .card-star {
     position: absolute;
-    top: 22px;
+    top: 20px;
     left: 50%;
     transform: translateX(-50%);
     color: #c59b27;
@@ -164,7 +164,7 @@ body {
 .verse {
     position: absolute;
     inset: 0;
-    padding: 64px 30px 54px;
+    padding: 52px 34px 44px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -374,12 +374,12 @@ body {
 
 @media (max-width: 480px) {
     .title { font-size: 23px; }
-    .card { height: 500px; }
-    .verse { padding: 58px 22px 48px; }
-    .zh { font-size: 18.5px; line-height: 1.65; margin-bottom: 11px; }
-    .divider { margin-bottom: 11px; }
-    .en { font-size: 13.5px; line-height: 1.5; }
-    .ref { margin-top: 12px; font-size: 12px; }
+    .card { height: 430px; }
+    .verse { padding: 48px 28px 40px; }
+    .zh { font-size: 20px; line-height: 1.65; margin-bottom: 14px; }
+    .divider { margin-bottom: 14px; }
+    .en { font-size: 14.5px; line-height: 1.55; }
+    .ref { margin-top: 16px; font-size: 13px; }
 }
 </style>
 </head>
@@ -565,35 +565,35 @@ function adjustVerseTypography() {
     const enLen = (enEl.innerText || "").length;
     const totalLen = zhLen + enLen;
 
-    // 依字數設定初始較舒適嘅字級
-    let zhSize = isMobile ? 18.5 : 21;
-    let enSize = isMobile ? 13.5 : 15;
+    // 依字數設定平衡又易讀嘅字級（照顧長輩閱讀，同時保持美觀）
+    let zhSize = isMobile ? 20 : 22;
+    let enSize = isMobile ? 14.5 : 15.5;
     let zhLh = isMobile ? 1.65 : 1.72;
-    let enLh = isMobile ? 1.5 : 1.58;
-    let gapMargin = isMobile ? 11 : 14;
-    let refMargin = isMobile ? 12 : 16;
+    let enLh = isMobile ? 1.55 : 1.6;
+    let gapMargin = isMobile ? 14 : 16;
+    let refMargin = isMobile ? 16 : 18;
 
     if (totalLen > 320 || zhLen > 75 || enLen > 240) {
-        zhSize = isMobile ? 14.5 : 16.5;
-        enSize = isMobile ? 11 : 12.2;
-        zhLh = 1.48;
-        enLh = 1.38;
-        gapMargin = 7;
-        refMargin = 8;
-    } else if (totalLen > 210 || zhLen > 55 || enLen > 170) {
-        zhSize = isMobile ? 16 : 18;
-        enSize = isMobile ? 12 : 13.5;
-        zhLh = 1.55;
-        enLh = 1.44;
+        zhSize = isMobile ? 16 : 17.5;
+        enSize = isMobile ? 12 : 13;
+        zhLh = 1.5;
+        enLh = 1.42;
         gapMargin = 9;
         refMargin = 10;
-    } else if (totalLen > 140) {
-        zhSize = isMobile ? 17.2 : 19.5;
-        enSize = isMobile ? 12.8 : 14.2;
-        zhLh = 1.6;
-        enLh = 1.5;
-        gapMargin = 10;
+    } else if (totalLen > 210 || zhLen > 55 || enLen > 170) {
+        zhSize = isMobile ? 17.5 : 19;
+        enSize = isMobile ? 13 : 14;
+        zhLh = 1.56;
+        enLh = 1.48;
+        gapMargin = 11;
         refMargin = 12;
+    } else if (totalLen > 140) {
+        zhSize = isMobile ? 18.8 : 20.5;
+        enSize = isMobile ? 13.8 : 14.8;
+        zhLh = 1.6;
+        enLh = 1.52;
+        gapMargin = 12;
+        refMargin = 14;
     }
 
     zhEl.style.fontSize = zhSize + "px";
@@ -606,7 +606,7 @@ function adjustVerseTypography() {
 
     // 若仍然超出容器高度，逐步微調字級直至塞得落，避免重疊或出框
     let safety = 0;
-    while (verseEl.scrollHeight > verseEl.clientHeight && zhSize > 12.5 && enSize > 9.5 && safety < 18) {
+    while (verseEl.scrollHeight > verseEl.clientHeight && zhSize > 14 && enSize > 10.5 && safety < 18) {
         zhSize -= 0.5;
         enSize -= 0.4;
         zhLh = Math.max(1.35, zhLh - 0.02);
