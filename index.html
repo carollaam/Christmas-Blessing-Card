@@ -164,46 +164,59 @@ body {
 .verse {
     position: absolute;
     inset: 0;
-    padding: 52px 34px 70px;
+    padding: 64px 30px 54px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
     z-index: 10;
 }
 
+.verse::-webkit-scrollbar {
+    display: none;
+}
+
 .zh {
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 700;
-    line-height: 1.85;
+    line-height: 1.72;
     color: #3d2c00;
-    letter-spacing: 1px;
-    margin-bottom: 18px;
+    letter-spacing: 0.8px;
+    margin-bottom: 14px;
+    max-width: 100%;
+    overflow-wrap: break-word;
 }
 
 .divider {
     width: 45px;
     height: 1px;
+    flex-shrink: 0;
     background: linear-gradient(90deg, transparent, #c59b27, transparent);
-    margin-bottom: 18px;
+    margin-bottom: 14px;
 }
 
 .en {
     font-family: 'Playfair Display', serif;
-    font-size: 15.5px;
-    line-height: 1.7;
+    font-size: 15px;
+    line-height: 1.58;
     color: #6b5828;
     font-style: italic;
+    max-width: 100%;
+    overflow-wrap: break-word;
 }
 
 .ref {
-    margin-top: 24px;
-    font-size: 13.5px;
+    margin-top: 16px;
+    flex-shrink: 0;
+    font-size: 13px;
     font-weight: 700;
     color: #966f00;
-    letter-spacing: 1.2px;
-    line-height: 1.6;
+    letter-spacing: 1px;
+    line-height: 1.5;
 }
 
 .ref-en {
@@ -361,9 +374,12 @@ body {
 
 @media (max-width: 480px) {
     .title { font-size: 23px; }
-    .card { height: 480px; }
-    .zh { font-size: 20px; }
-    .en { font-size: 14.5px; }
+    .card { height: 500px; }
+    .verse { padding: 58px 22px 48px; }
+    .zh { font-size: 18.5px; line-height: 1.65; margin-bottom: 11px; }
+    .divider { margin-bottom: 11px; }
+    .en { font-size: 13.5px; line-height: 1.5; }
+    .ref { margin-top: 12px; font-size: 12px; }
 }
 </style>
 </head>
@@ -425,7 +441,7 @@ body {
 
 <script>
 const DEMO_MODE = false;
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJ0w-xR3qzLHJUYr8qp8-5Fw-jPpgIyMR_wxbkTeK7ImyinWm37qL9z-VWVM7tC3n3Ew/exec";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJ0w-xR3qzLHJUYr8qp8-5Fw-jPpglyMR_wxbkTeK7ImyinWm37qL9z-VWVM7tC3n3Ew/exec";
 
 const DEMO_VERSE = {
     id: 1,
@@ -532,7 +548,78 @@ function displayVerse(data) {
         document.getElementById("blessingId").innerText =
             "BLESSING #" + String(data.id).padStart(3, "0");
     }
+
+    adjustVerseTypography();
 }
+
+function adjustVerseTypography() {
+    const verseEl = document.getElementById("verseContainer");
+    const zhEl = document.getElementById("zhVerse");
+    const enEl = document.getElementById("enVerse");
+    const divEl = verseEl ? verseEl.querySelector(".divider") : null;
+    const refEl = document.getElementById("verseRef");
+    if (!verseEl || !zhEl || !enEl) return;
+
+    const isMobile = window.innerWidth <= 480;
+    const zhLen = (zhEl.innerText || "").length;
+    const enLen = (enEl.innerText || "").length;
+    const totalLen = zhLen + enLen;
+
+    // 依字數設定初始較舒適嘅字級
+    let zhSize = isMobile ? 18.5 : 21;
+    let enSize = isMobile ? 13.5 : 15;
+    let zhLh = isMobile ? 1.65 : 1.72;
+    let enLh = isMobile ? 1.5 : 1.58;
+    let gapMargin = isMobile ? 11 : 14;
+    let refMargin = isMobile ? 12 : 16;
+
+    if (totalLen > 320 || zhLen > 75 || enLen > 240) {
+        zhSize = isMobile ? 14.5 : 16.5;
+        enSize = isMobile ? 11 : 12.2;
+        zhLh = 1.48;
+        enLh = 1.38;
+        gapMargin = 7;
+        refMargin = 8;
+    } else if (totalLen > 210 || zhLen > 55 || enLen > 170) {
+        zhSize = isMobile ? 16 : 18;
+        enSize = isMobile ? 12 : 13.5;
+        zhLh = 1.55;
+        enLh = 1.44;
+        gapMargin = 9;
+        refMargin = 10;
+    } else if (totalLen > 140) {
+        zhSize = isMobile ? 17.2 : 19.5;
+        enSize = isMobile ? 12.8 : 14.2;
+        zhLh = 1.6;
+        enLh = 1.5;
+        gapMargin = 10;
+        refMargin = 12;
+    }
+
+    zhEl.style.fontSize = zhSize + "px";
+    zhEl.style.lineHeight = String(zhLh);
+    zhEl.style.marginBottom = gapMargin + "px";
+    enEl.style.fontSize = enSize + "px";
+    enEl.style.lineHeight = String(enLh);
+    if (divEl) divEl.style.marginBottom = gapMargin + "px";
+    if (refEl) refEl.style.marginTop = refMargin + "px";
+
+    // 若仍然超出容器高度，逐步微調字級直至塞得落，避免重疊或出框
+    let safety = 0;
+    while (verseEl.scrollHeight > verseEl.clientHeight && zhSize > 12.5 && enSize > 9.5 && safety < 18) {
+        zhSize -= 0.5;
+        enSize -= 0.4;
+        zhLh = Math.max(1.35, zhLh - 0.02);
+        enLh = Math.max(1.28, enLh - 0.02);
+        zhEl.style.fontSize = zhSize + "px";
+        zhEl.style.lineHeight = String(zhLh);
+        enEl.style.fontSize = enSize + "px";
+        enEl.style.lineHeight = String(enLh);
+        safety++;
+    }
+}
+
+window.addEventListener("resize", adjustVerseTypography);
 
 async function resetBlessing() {
     const pass = prompt("請輸入管理員密碼");
